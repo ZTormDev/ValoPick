@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ValoPick 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --val-red: #ff4655;
+            --val-dark: #0f1923;
+            --val-bg: #050a0e;
+            --val-gray: #768079;
+            --val-white: #ece8e1;
+            --val-cyan: #00f0ff;
+            --glass-bg: rgba(15, 25, 35, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-blur: blur(16px);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--val-bg);
+            color: var(--val-white);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: radial-gradient(circle at 50% 50%, rgba(15, 25, 35, 0.4) 0%, rgba(5, 10, 14, 0.9) 100%);
+        }
+        
+        .app-container {
+            display: flex;
+            flex: 1;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            height: 100%;
+        }
+        
+        .sidebar {
+            width: 360px;
+            background: var(--glass-bg);
+            border-left: 1px solid var(--glass-border);
+            backdrop-filter: var(--glass-blur);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+        
+        .header-section {
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+        
+        h1 {
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 26px;
+            background: linear-gradient(90deg, #fff 0%, #ff4655 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .sub-header {
+            font-size: 10px;
+            color: var(--val-gray);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: -4px;
+            margin-bottom: 0px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+        }
+        
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .search-input {
+            flex: 1;
+            min-width: 150px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--val-red);
+            box-shadow: 0 0 10px rgba(255, 70, 85, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .role-filters {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--val-white);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--val-red);
+            border-color: var(--val-red);
+            color: white;
+            box-shadow: 0 0 12px rgba(255, 70, 85, 0.3);
+        }
+        
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            grid-auto-rows: max-content;
+            align-content: start;
+            gap: 14px;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 14px;
+        }
+        
+        .agent-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            aspect-ratio: 0.85;
+        }
+        
+        .agent-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--agent-color-1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 12px var(--agent-color-1);
+        }
+        
+        .agent-card.selected {
+            border-color: var(--val-red);
+            box-shadow: 0 0 20px rgba(255, 70, 85, 0.4), inset 0 0 10px rgba(255, 70, 85, 0.15);
+            background: rgba(255, 70, 85, 0.08);
+        }
+        
+        .agent-portrait-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.5) 100%);
+        }
+        
+        .agent-portrait {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .agent-card:hover .agent-portrait {
+            transform: scale(1.08);
+        }
+        
+        .agent-card.selected .agent-portrait {
+            transform: scale(1.05);
+        }
+        
+        .agent-info {
+            padding: 6px 10px;
+            background: rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        
+        .agent-name {
+            font-weight: 800;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .agent-role {
+            font-size: 9px;
+            color: var(--val-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1px;
+        }
+        
+        .panel-card {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .panel-title {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--val-gray);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 4px;
+        }
+        
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffaa00;
+            box-shadow: 0 0 8px #ffaa00;
+        }
+        
+        .status-dot.searching {
+            background: #ffaa00;
+            box-shadow: 0 0 8px #ffaa00;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .status-dot.connected {
+            background: #00ff66;
+            box-shadow: 0 0 8px #00ff66;
+        }
+        
+        .status-dot.active {
+            background: var(--val-cyan);
+            box-shadow: 0 0 10px var(--val-cyan);
+            animation: pulse 1s infinite;
+        }
+        
+        .status-dot.locked {
+            background: var(--val-red);
+            box-shadow: 0 0 10px var(--val-red);
+        }
+        
+        .target-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .target-icon {
+            width: 46px;
+            height: 46px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        
+        .target-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .target-name {
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        
+        .target-none {
+            color: var(--val-gray);
+            font-style: italic;
+            font-size: 13px;
+        }
+        
+        .action-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn.active-lock {
+            background: var(--val-red);
+            border-color: var(--val-red);
+            box-shadow: 0 4px 15px rgba(255, 70, 85, 0.35);
+        }
+        
+        .action-btn.active-lock:hover {
+            background: #ff5c6a;
+        }
+        
+        .action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+        
+        .control-label {
+            color: var(--val-gray);
+            font-weight: 600;
+        }
+        
+        .log-console {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 10px;
+            padding: 10px;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            user-select: text;
+        }
+        
+        .log-entry {
+            line-height: 1.3;
+            user-select: text;
+        }
+        
+        .log-time {
+            color: var(--val-gray);
+            margin-right: 4px;
+            user-select: text;
+        }
+        
+        .log-text {
+            user-select: text;
+        }
+        
+        .log-text.info { color: #aaa; }
+        .log-text.success { color: #00ff66; font-weight: bold; }
+        .log-text.warning { color: #ff3344; font-weight: bold; }
+        .log-text.cyan { color: var(--val-cyan); }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 70, 85, 0.4);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.6; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Main Panel (Left) -->
+        <div class="main-content">
+            <div class="header-section">
+                <h1>ValoPick 2026</h1>
+                <div class="sub-header">Valorant Agent Auto-Instalocker</div>
+            </div>
+            <!-- Search bar & filters -->
+            <div class="filter-bar">
+                <input type="text" class="search-input" placeholder="Search Agent..." oninput="handleSearch(this.value)">
+                <div class="role-filters">
+                    <button class="filter-btn active" onclick="setFilter('ALL')">All</button>
+                    <button class="filter-btn" onclick="setFilter('DUELIST')">Duelists</button>
+                    <button class="filter-btn" onclick="setFilter('CONTROLLER')">Controllers</button>
+                    <button class="filter-btn" onclick="setFilter('INITIATOR')">Initiators</button>
+                    <button class="filter-btn" onclick="setFilter('SENTINEL')">Sentinels</button>
+                </div>
+            </div>
+            
+            <!-- Dynamic Grid -->
+            <div class="agent-grid" id="agent-grid">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+        
+        <!-- Sidebar Panel (Right) -->
+        <div class="sidebar">
+            <!-- Connection Status -->
+            <div class="panel-card">
+                <div class="panel-title">Connection Status</div>
+                <div class="status-badge">
+                    <span class="status-dot" id="status-dot"></span>
+                    <span id="status-text">Scanning for Valorant...</span>
+                </div>
+                <div id="user-profile-info">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+            
+            <!-- Selection Target -->
+            <div class="panel-card">
+                <div class="panel-title">Target Agent</div>
+                <div id="target-panel">
+                    <div class="target-none">Select an agent from the grid...</div>
+                </div>
+                <button class="action-btn" id="lock-btn" onclick="toggleInstalock()" disabled>
+                    <span>Activate Auto-Lock</span>
+                </button>
+            </div>
+            
+            <!-- Logging Console -->
+            <div class="panel-card" style="flex: 1; display: flex; flex-direction: column;">
+                <div class="panel-title" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>Event Logs</span>
+                    <span style="cursor: pointer; color: var(--val-red);" onclick="clearConsole()">Clear</span>
+                </div>
+                <div class="log-console" id="log-console">
+                    <!-- Log entries loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let agents = [];
+        let selectedAgent = null;
+        let currentFilter = 'ALL';
+        let searchQuery = '';
+
+        // Poll Python backend for state updates
+        setInterval(updateState, 300);
+
+        window.addEventListener('pywebviewready', () => {
+            loadAgents();
+        });
+
+        async function loadAgents() {
+            try {
+                agents = await window.pywebview.api.get_agents();
+                initializeGrid();
+                renderAgents();
+            } catch (e) {
+                console.error("Error fetching agents:", e);
+            }
+        }
+
+        function initializeGrid() {
+            const grid = document.getElementById('agent-grid');
+            grid.innerHTML = '';
+            
+            agents.forEach(agent => {
+                const card = document.createElement('div');
+                card.className = 'agent-card';
+                
+                const color1 = agent.colors[0] ? `#${agent.colors[0]}` : '#ff4655';
+                const color2 = agent.colors[1] ? `#${agent.colors[1]}` : '#0f1923';
+                card.style.setProperty('--agent-color-1', color1);
+                card.style.setProperty('--agent-color-2', color2);
+                
+                card.innerHTML = `
+                    <div class="agent-portrait-container">
+                        <img class="agent-portrait" src="${agent.icon}" alt="${agent.name}" onerror="this.src='https://media.valorant-api.com/agents/add6443a-41ba-ac31-87c2-27855b9a33e0/displayicon.png'">
+                    </div>
+                    <div class="agent-info">
+                        <div class="agent-name">${agent.name}</div>
+                        <div class="agent-role">${agent.role}</div>
+                    </div>
+                `;
+                
+                card.onclick = () => selectAgent(agent);
+                grid.appendChild(card);
+                agent.element = card; // Keep reference to DOM node
+            });
+        }
+
+        function renderAgents() {
+            agents.forEach(agent => {
+                if (!agent.element) return;
+                
+                const matchesRole = currentFilter === 'ALL' || agent.role.toUpperCase() === currentFilter;
+                const matchesSearch = agent.name.toLowerCase().includes(searchQuery.toLowerCase());
+                
+                if (matchesRole && matchesSearch) {
+                    agent.element.style.display = '';
+                } else {
+                    agent.element.style.display = 'none';
+                }
+                
+                if (selectedAgent && selectedAgent.uuid === agent.uuid) {
+                    agent.element.classList.add('selected');
+                } else {
+                    agent.element.classList.remove('selected');
+                }
+            });
+        }
+
+        function selectAgent(agent) {
+            selectedAgent = agent;
+            window.pywebview.api.select_agent(agent.uuid, agent.name);
+            renderAgents();
+            updateTargetPanel();
+        }
+
+        function updateTargetPanel() {
+            const panel = document.getElementById('target-panel');
+            if (selectedAgent) {
+                panel.innerHTML = `
+                    <div class="target-info">
+                        <div class="target-icon">
+                            <img src="${selectedAgent.icon}" alt="${selectedAgent.name}">
+                        </div>
+                        <div class="target-details">
+                            <div class="target-name">${selectedAgent.name}</div>
+                            <div style="font-size: 10px; color: var(--val-gray); text-transform: uppercase;">${selectedAgent.role}</div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('lock-btn').disabled = false;
+            } else {
+                panel.innerHTML = `<div class="target-none">Select an agent from the grid...</div>`;
+                document.getElementById('lock-btn').disabled = true;
+            }
+        }
+
+        async function updateState() {
+            try {
+                const state = await window.pywebview.api.get_state();
+                
+                const statusText = document.getElementById('status-text');
+                const statusDot = document.getElementById('status-dot');
+                
+                statusText.innerText = state.status;
+                statusDot.className = 'status-dot';
+                
+                if (state.status.includes("Scanning") || state.status.includes("launch")) {
+                    statusDot.className = 'status-dot searching';
+                } else if (state.status.includes("Connected")) {
+                    statusDot.className = 'status-dot connected';
+                } else if (state.status.includes("lobby") || state.status.includes("Simulating")) {
+                    statusDot.className = 'status-dot active';
+                } else if (state.status.includes("Locked")) {
+                    statusDot.className = 'status-dot locked';
+                }
+                
+                const userProfile = document.getElementById('user-profile-info');
+                if (state.username) {
+                    userProfile.innerHTML = `
+                        <div class="control-row" style="margin-top: 6px;">
+                            <span class="control-label">Account:</span>
+                            <span style="font-weight: 600; color: #fff;">${state.username}</span>
+                        </div>
+                        <div class="control-row">
+                            <span class="control-label">Server:</span>
+                            <span style="color: var(--val-cyan); font-weight: bold;">${state.region_detected.toUpperCase()}</span>
+                        </div>
+                    `;
+                } else {
+                    userProfile.innerHTML = `
+                        <div class="control-row" style="margin-top: 6px;">
+                            <span class="control-label">Account:</span>
+                            <span style="color: var(--val-gray);">Disconnected</span>
+                        </div>
+                    `;
+                }
+                
+                const lockBtn = document.getElementById('lock-btn');
+                if (state.instalock_active) {
+                    lockBtn.classList.add('active-lock');
+                    lockBtn.innerHTML = `<span>Deactivate Auto-Lock</span>`;
+                } else {
+                    lockBtn.classList.remove('active-lock');
+                    lockBtn.innerHTML = `<span>Activate Auto-Lock</span>`;
+                }
+                
+                renderLogs(state.logs);
+                
+                if (state.selected_agent_uuid && (!selectedAgent || selectedAgent.uuid !== state.selected_agent_uuid)) {
+                    selectedAgent = agents.find(a => a.uuid === state.selected_agent_uuid);
+                    renderAgents();
+                    updateTargetPanel();
+                }
+            } catch (e) {
+                console.error("Error updating state:", e);
+            }
+        }
+
+        function renderLogs(logs) {
+            const consoleDiv = document.getElementById('log-console');
+            const isScrolledToBottom = consoleDiv.scrollHeight - consoleDiv.clientHeight <= consoleDiv.scrollTop + 10;
+            
+            consoleDiv.innerHTML = '';
+            logs.forEach(log => {
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                entry.innerHTML = `
+                    <span class="log-time">[${log.timestamp}]</span>
+                    <span class="log-text ${log.level}">${log.text}</span>
+                `;
+                consoleDiv.appendChild(entry);
+            });
+            
+            if (isScrolledToBottom) {
+                consoleDiv.scrollTop = consoleDiv.scrollHeight;
+            }
+        }
+
+        function toggleInstalock() {
+            if (!selectedAgent) return;
+            const btn = document.getElementById('lock-btn');
+            const currentlyActive = btn.classList.contains('active-lock');
+            window.pywebview.api.toggle_instalock(!currentlyActive);
+        }
+
+        function clearConsole() {
+            window.pywebview.api.clear_logs();
+        }
+
+        function setFilter(role) {
+            currentFilter = role;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.getAttribute('onclick').includes(role)) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            renderAgents();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val;
+            renderAgents();
+        }
+    </script>
+</body>
+</html>
